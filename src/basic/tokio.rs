@@ -38,25 +38,19 @@ impl BasicAuthHook {
     pub fn new(config: HookConfig) -> Self {
         let users = Arc::new(RwLock::new(config.users.clone()));
 
-        let algo = config
-            .algorithm
-            .clone();
+        let algo = config.algorithm;
 
         BasicAuthHook { matcher: None, users, algo, config }
     }
 }
 
 impl Hook for BasicAuthHook {
-    fn setup<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
+    fn init<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
         Box::pin(async move {
-            let matcher = if let Some(matcher_config) = self
+            let matcher = self
                 .config
                 .matcher()
-            {
-                Some(matcher_config.boxed_matcher())
-            } else {
-                None
-            };
+                .map(|matcher_config| matcher_config.boxed_matcher());
             self.matcher = matcher;
             Ok(())
         })
@@ -81,7 +75,7 @@ impl Hook for BasicAuthHook {
         response: Option<Response>,
     ) -> VetisFutureResult<'a, (Request, Option<Response>)> {
         let users = self.users.clone();
-        let algo = self.algo.clone();
+        let algo = self.algo;
         let file = self
             .config
             .htpasswd();
@@ -118,7 +112,7 @@ impl Hook for BasicAuthHook {
                 users
             };
 
-            let common_error = VetisError::Host(HostError::Runtime(
+            let common_error = VetisError::host(HostError::Runtime(
                 RuntimeError::new("Could not authenticate")
                     .with_status_code(StatusCode::UNAUTHORIZED)
                     .with_headers(headers.clone()),
@@ -141,7 +135,7 @@ impl Hook for BasicAuthHook {
 
             let auth_header = base64::engine::general_purpose::STANDARD.decode(pair);
             let auth_header = auth_header.map_err(|e| {
-                VetisError::Host(HostError::Runtime(
+                VetisError::host(HostError::Runtime(
                     RuntimeError::new(&format!("Could not decode header: {}", e))
                         .with_status_code(StatusCode::INTERNAL_SERVER_ERROR)
                         .with_headers(headers.clone()),
@@ -149,7 +143,7 @@ impl Hook for BasicAuthHook {
             })?;
 
             let auth_header = String::from_utf8(auth_header).map_err(|_| {
-                VetisError::Host(HostError::Runtime(
+                VetisError::host(HostError::Runtime(
                     RuntimeError::new("Invalid Authorization header")
                         .with_status_code(StatusCode::UNAUTHORIZED)
                         .with_headers(headers.clone()),
@@ -158,7 +152,7 @@ impl Hook for BasicAuthHook {
 
             let (username, password) = auth_header
                 .split_once(':')
-                .ok_or(VetisError::Host(HostError::Runtime(
+                .ok_or(VetisError::host(HostError::Runtime(
                     RuntimeError::new("Invalid credentials")
                         .with_status_code(StatusCode::UNAUTHORIZED)
                         .with_headers(headers.clone()),
@@ -180,7 +174,7 @@ impl Hook for BasicAuthHook {
                 let auth_success = match verify_task {
                     Ok(result) => result,
                     Err(e) => {
-                        return Err(VetisError::Host(HostError::Runtime(
+                        return Err(VetisError::host(HostError::Runtime(
                             RuntimeError::new(&format!("Could not verify password: {}", e))
                                 .with_status_code(StatusCode::UNAUTHORIZED)
                                 .with_headers(headers),
@@ -209,7 +203,7 @@ async fn load_users_from_file(
     let htpasswd = if file.exists() {
         file
     } else {
-        return Err(VetisError::Host(HostError::Runtime(
+        return Err(VetisError::host(HostError::Runtime(
             RuntimeError::new(".htpasswd file does not exists")
                 .with_status_code(StatusCode::INTERNAL_SERVER_ERROR)
                 .with_headers(headers.clone()),

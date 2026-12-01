@@ -102,16 +102,12 @@ impl HookConfigBuilder {
         if let Some(htpasswd) = &self.htpasswd {
             let htpasswd = Path::new(htpasswd);
             if !htpasswd.exists() {
-                return Err(VetisError::Config(ConfigError::Auth(
-                    ".htpasswd file not found".into(),
-                )));
+                return Err(VetisError::config(ConfigError::auth(".htpasswd file not found")));
             }
         }
 
         Ok(HookConfig {
-            matcher: self
-                .matcher
-                .map_or(None, |val| Some(val)),
+            matcher: self.matcher,
             users: self.users,
             realm: self.realm,
             algorithm: self.algorithm,
@@ -120,7 +116,7 @@ impl HookConfigBuilder {
     }
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 /// A struct with basic authentication configuration.
 ///
 /// # Fields
@@ -150,16 +146,17 @@ pub struct HookConfig {
 
 #[typetag::serde(name = "basic_auth")]
 impl vetis::hook::HookConfig for HookConfig {
-    fn matcher(&self) -> Option<&Box<dyn MatcherConfig>> {
+    fn matcher(&self) -> Option<&dyn MatcherConfig> {
         self.matcher
             .as_ref()
+            .map(|m| m.as_ref())
     }
 
     fn boxed_clone(&self) -> Box<dyn vetis::hook::HookConfig> {
         Box::new(self.clone())
     }
 
-    fn boxed_hook<'a>(&'a self) -> Box<dyn VetisHook> {
+    fn boxed_hook(&self) -> Box<dyn VetisHook> {
         Box::new(BasicAuthHook::new(self.clone()))
     }
 }
@@ -189,6 +186,15 @@ impl HookConfig {
         &self.users
     }
 
+    /// Returns mutable users
+    ///
+    /// # Returns
+    ///
+    /// * `&HashMap<String, String>` - The users.
+    pub fn users_mut(&mut self) -> &mut HashMap<Str, Str> {
+        &mut self.users
+    }
+
     /// Returns the algorithm used for password hashing.
     ///
     /// # Returns
@@ -196,6 +202,15 @@ impl HookConfig {
     /// * `&Algorithm` - The algorithm used for password hashing.
     pub fn algorithm(&self) -> &Algorithm {
         &self.algorithm
+    }
+
+    /// Returns mutable algorithm
+    ///
+    /// # Returns
+    ///
+    /// * `&Algorithm` - The algorithm used for password hashing.
+    pub fn algorithm_mut(&mut self) -> &mut Algorithm {
+        &mut self.algorithm
     }
 
     /// Returns the path to the htpasswd file.
@@ -206,5 +221,14 @@ impl HookConfig {
     pub fn htpasswd(&self) -> Option<&PathBuf> {
         self.htpasswd
             .as_ref()
+    }
+
+    /// Returns mutable htpasswd
+    ///
+    /// # Returns
+    ///
+    /// * `&mut Option<PathBuf>` - The path to the htpasswd file.
+    pub fn htpasswd_mut(&mut self) -> &mut Option<PathBuf> {
+        &mut self.htpasswd
     }
 }
