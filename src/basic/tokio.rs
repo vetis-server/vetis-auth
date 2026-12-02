@@ -42,11 +42,38 @@ impl BasicAuthHook {
 
         BasicAuthHook { matcher: None, users, algo, config }
     }
+
+    /// Return reference to the hook configuration
+    pub fn config(&self) -> &HookConfig {
+        &self.config
+    }
+
+    /// Return mutable reference to the hook configuration
+    pub fn config_mut(&mut self) -> &mut HookConfig {
+        &mut self.config
+    }
 }
 
 impl Hook for BasicAuthHook {
     fn init<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
         Box::pin(async move {
+            if self
+                .users
+                .read()
+                .await
+                .is_empty()
+                && let Some(file) = &self
+                    .config
+                    .htpasswd()
+                && file.exists()
+            {
+                let users_from_file = load_users_from_file(file).await?;
+                self.users
+                    .write()
+                    .await
+                    .clone_from(&users_from_file);
+            };
+
             let matcher = self
                 .config
                 .matcher()
@@ -76,9 +103,6 @@ impl Hook for BasicAuthHook {
     ) -> VetisFutureResult<'a, (Request, Option<Response>)> {
         let users = self.users.clone();
         let algo = self.algo;
-        let file = self
-            .config
-            .htpasswd();
 
         let headers = if let Some(realm) = &self.config.realm {
             let mut header_map = HeaderMap::new();
@@ -93,25 +117,7 @@ impl Hook for BasicAuthHook {
             HeaderMap::new()
         };
 
-        let headers = headers.clone();
         let future = async move {
-            let users = if users
-                .read()
-                .await
-                .is_empty()
-                && let Some(file) = &file
-                && file.exists()
-            {
-                let users_from_file = load_users_from_file(file, &headers).await?;
-                users
-                    .write()
-                    .await
-                    .clone_from(&users_from_file);
-                users
-            } else {
-                users
-            };
-
             let common_error = VetisError::host(HostError::Runtime(
                 RuntimeError::new("Could not authenticate")
                     .with_status_code(StatusCode::UNAUTHORIZED)
@@ -196,18 +202,11 @@ impl Hook for BasicAuthHook {
     }
 }
 
-async fn load_users_from_file(
-    file: &PathBuf,
-    headers: &HeaderMap,
-) -> VetisResult<HashMap<Str, Str>> {
+async fn load_users_from_file(file: &PathBuf) -> VetisResult<HashMap<Str, Str>> {
     let htpasswd = if file.exists() {
         file
     } else {
-        return Err(VetisError::host(HostError::Runtime(
-            RuntimeError::new(".htpasswd file does not exists")
-                .with_status_code(StatusCode::INTERNAL_SERVER_ERROR)
-                .with_headers(headers.clone()),
-        )));
+        return Err(VetisError::hook(".htpasswd file does not exists"));
     };
 
     let htpasswd = tokio::fs::read_to_string(htpasswd).await;
