@@ -16,7 +16,7 @@ mod tokio {
     use tokio::fs::read_to_string;
     use vetis::{VetisServer as _, VetisTestResult};
     #[allow(unused_imports)]
-    use vetis_auth::basic::HookConfig;
+    use vetis_auth::basic::BasicAuthHookConfig;
     #[allow(unused_imports)]
     use vetis_flash::FlashHookConfig;
     use vetis_tokio::{ServerConfig, Vetis};

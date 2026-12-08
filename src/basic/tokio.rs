@@ -1,4 +1,4 @@
-use crate::basic::{Algorithm, HookConfig};
+use crate::basic::{Algorithm, BasicAuthHookConfig};
 use argon2::{PasswordHash, PasswordVerifier};
 use base64::Engine as _;
 use cel::Context;
@@ -27,7 +27,7 @@ pub struct BasicAuthHook {
     matcher: Option<Box<dyn Matcher>>,
     users: Arc<RwLock<HashMap<Str, Str>>>,
     algo: Algorithm,
-    config: HookConfig,
+    config: BasicAuthHookConfig,
 }
 
 unsafe impl Send for BasicAuthHook {}
@@ -35,7 +35,7 @@ unsafe impl Sync for BasicAuthHook {}
 
 impl BasicAuthHook {
     /// Build a new BasicAuth out of its configuration
-    pub fn new(config: HookConfig) -> Self {
+    pub fn new(config: BasicAuthHookConfig) -> Self {
         let users = Arc::new(RwLock::new(config.users.clone()));
 
         let algo = config.algorithm;
@@ -44,12 +44,12 @@ impl BasicAuthHook {
     }
 
     /// Return reference to the hook configuration
-    pub fn config(&self) -> &HookConfig {
+    pub fn config(&self) -> &BasicAuthHookConfig {
         &self.config
     }
 
     /// Return mutable reference to the hook configuration
-    pub fn config_mut(&mut self) -> &mut HookConfig {
+    pub fn config_mut(&mut self) -> &mut BasicAuthHookConfig {
         &mut self.config
     }
 }

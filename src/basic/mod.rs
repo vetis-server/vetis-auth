@@ -93,12 +93,12 @@ impl HookConfigBuilder {
         self
     }
 
-    /// Build the `HookConfig` with the configured settings.
+    /// Build the `BasicAuthHookConfig` with the configured settings.
     ///
     /// # Returns
     ///
-    /// * `VetisResult<HookConfig>` - The `HookConfig` with the configured settings.
-    pub fn build(self) -> VetisResult<HookConfig> {
+    /// * `VetisResult<BasicAuthHookConfig>` - The `BasicAuthHookConfig` with the configured settings.
+    pub fn build(self) -> VetisResult<BasicAuthHookConfig> {
         if let Some(htpasswd) = &self.htpasswd {
             let htpasswd = Path::new(htpasswd);
             if !htpasswd.exists() {
@@ -106,7 +106,7 @@ impl HookConfigBuilder {
             }
         }
 
-        Ok(HookConfig {
+        Ok(BasicAuthHookConfig {
             matcher: self.matcher,
             users: self.users,
             realm: self.realm,
@@ -136,7 +136,7 @@ impl HookConfigBuilder {
 ///     .algorithm(Algorithm::BCrypt)
 ///     .build();
 /// ```
-pub struct HookConfig {
+pub struct BasicAuthHookConfig {
     matcher: Option<Box<dyn MatcherConfig>>,
     users: HashMap<Str, Str>,
     realm: Option<Str>,
@@ -145,7 +145,7 @@ pub struct HookConfig {
 }
 
 #[typetag::serde(name = "basic_auth")]
-impl vetis::hook::HookConfig for HookConfig {
+impl vetis::hook::HookConfig for BasicAuthHookConfig {
     fn matcher(&self) -> Option<&dyn MatcherConfig> {
         self.matcher
             .as_ref()
@@ -161,7 +161,7 @@ impl vetis::hook::HookConfig for HookConfig {
     }
 }
 
-impl HookConfig {
+impl BasicAuthHookConfig {
     /// Creates a new `HookConfigBuilder` with default settings.
     ///
     /// # Returns
