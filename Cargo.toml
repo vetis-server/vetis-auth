@@ -4,11 +4,10 @@ version = "0.1.0"
 authors = ["Rogerio Araújo <rogerio.araujo@gmail.com>"]
 edition = "2024"
 repository = "https://github.com/vetis-server/vetis-auth"
-homepage = "https://github.com/vetis-server/vetis"
 description = "Very Tiny Server Auth support"
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-keywords = ["http", "modules", "security", "auth"]
+keywords = ["http", "hooks", "security", "auth"]
 publish = true
 rust-version = "1.87.0"
 
@@ -30,7 +29,7 @@ http = "1.5.0"
 log = "0.4.34"
 serde = { version = "1.0.228", features = ["derive", "rc"] }
 tokio = { version = "1.54.1", features = [
-    "io-util",
+  "io-util",
 ], optional = true, default-features = false }
 typetag = "0.2.22"
 vetis = { path = "../vetis/vetis" }
@@ -40,10 +39,10 @@ vetis-tokio = { path = "../vetis-tokio" }
 caramelo = "0.1.6"
 deboa = { version = "0.1.6" }
 deboa-tokio = { version = "0.2.0", default-features = false, features = [
-    "http2",
-    "rust-tls",
-    "default-rustls-provider",
-    "default-rustls-verifier",
+  "http2",
+  "rust-tls",
+  "default-rustls-provider",
+  "default-rustls-verifier",
 ] }
 serde_yaml_ng = "0.10.0"
 tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
