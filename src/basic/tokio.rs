@@ -40,7 +40,12 @@ impl BasicAuthHook {
 
         let algo = config.algorithm;
 
-        BasicAuthHook { matcher: None, users, algo, config }
+        BasicAuthHook {
+            matcher: None,
+            users,
+            algo,
+            config,
+        }
     }
 
     /// Return reference to the hook configuration
@@ -57,21 +62,12 @@ impl BasicAuthHook {
 impl Hook for BasicAuthHook {
     fn init<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
         Box::pin(async move {
-            if self
-                .users
-                .read()
-                .await
-                .is_empty()
-                && let Some(file) = &self
-                    .config
-                    .htpasswd()
+            if self.users.read().await.is_empty()
+                && let Some(file) = &self.config.htpasswd()
                 && file.exists()
             {
                 let users_from_file = load_users_from_file(file).await?;
-                self.users
-                    .write()
-                    .await
-                    .clone_from(&users_from_file);
+                self.users.write().await.clone_from(&users_from_file);
             };
 
             let matcher = self
@@ -84,7 +80,11 @@ impl Hook for BasicAuthHook {
     }
 
     fn has_matches(&self, context: &Context) -> bool {
-        if let Some(matcher) = &self.matcher { matcher.is_match(context) } else { true }
+        if let Some(matcher) = &self.matcher {
+            matcher.is_match(context)
+        } else {
+            true
+        }
     }
 
     fn phase(&self) -> HookPhase {
@@ -92,8 +92,7 @@ impl Hook for BasicAuthHook {
     }
 
     fn matcher_mut(&mut self) -> Option<&mut Box<dyn Matcher>> {
-        self.matcher
-            .as_mut()
+        self.matcher.as_mut()
     }
 
     fn handle<'a>(
@@ -108,9 +107,7 @@ impl Hook for BasicAuthHook {
             let mut header_map = HeaderMap::new();
             header_map.insert(
                 header::WWW_AUTHENTICATE,
-                format!("Basic realm={}", realm)
-                    .parse()
-                    .unwrap(),
+                format!("Basic realm={}", realm).parse().unwrap(),
             );
             header_map
         } else {
@@ -124,10 +121,7 @@ impl Hook for BasicAuthHook {
                     .with_headers(headers.clone()),
             ));
 
-            let Some(auth_header) = request
-                .headers()
-                .get(http::header::AUTHORIZATION)
-            else {
+            let Some(auth_header) = request.headers().get(http::header::AUTHORIZATION) else {
                 return Err(common_error);
             };
 
@@ -156,18 +150,17 @@ impl Hook for BasicAuthHook {
                 ))
             })?;
 
-            let (username, password) = auth_header
-                .split_once(':')
-                .ok_or(VetisError::host(HostError::Runtime(
-                    RuntimeError::new("Invalid credentials")
-                        .with_status_code(StatusCode::UNAUTHORIZED)
-                        .with_headers(headers.clone()),
-                )))?;
+            let (username, password) =
+                auth_header
+                    .split_once(':')
+                    .ok_or(VetisError::host(HostError::Runtime(
+                        RuntimeError::new("Invalid credentials")
+                            .with_status_code(StatusCode::UNAUTHORIZED)
+                            .with_headers(headers.clone()),
+                    )))?;
 
             let guard = users.read().await;
-            let saved_password = guard
-                .get(username)
-                .cloned();
+            let saved_password = guard.get(username).cloned();
             drop(guard);
 
             if let Some(hashed_password) = saved_password {
@@ -213,21 +206,16 @@ async fn load_users_from_file(file: &PathBuf) -> VetisResult<HashMap<Str, Str>> 
     let mut users = HashMap::new();
     match htpasswd {
         Ok(file) => {
-            file.lines()
-                .for_each(|line| {
-                    let credentials = line.split_once(':');
+            file.lines().for_each(|line| {
+                let credentials = line.split_once(':');
 
-                    if let Some(credentials) = credentials {
-                        users.insert(
-                            credentials
-                                .0
-                                .to_compact_string(),
-                            credentials
-                                .1
-                                .to_compact_string(),
-                        );
-                    }
-                });
+                if let Some(credentials) = credentials {
+                    users.insert(
+                        credentials.0.to_compact_string(),
+                        credentials.1.to_compact_string(),
+                    );
+                }
+            });
         }
         Err(e) => {
             log::error!("Failed to read htpasswd file: {}", e);

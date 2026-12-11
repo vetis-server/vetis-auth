@@ -102,7 +102,9 @@ impl HookConfigBuilder {
         if let Some(htpasswd) = &self.htpasswd {
             let htpasswd = Path::new(htpasswd);
             if !htpasswd.exists() {
-                return Err(VetisError::config(ConfigError::auth(".htpasswd file not found")));
+                return Err(VetisError::config(ConfigError::auth(
+                    ".htpasswd file not found",
+                )));
             }
         }
 
@@ -147,9 +149,7 @@ pub struct BasicAuthHookConfig {
 #[typetag::serde(name = "basic_auth")]
 impl vetis::hook::HookConfig for BasicAuthHookConfig {
     fn matcher(&self) -> Option<&dyn MatcherConfig> {
-        self.matcher
-            .as_ref()
-            .map(|m| m.as_ref())
+        self.matcher.as_ref().map(|m| m.as_ref())
     }
 
     fn boxed_clone(&self) -> Box<dyn vetis::hook::HookConfig> {
@@ -219,8 +219,7 @@ impl BasicAuthHookConfig {
     ///
     /// * `&Option<PathBuf>` - The path to the htpasswd file.
     pub fn htpasswd(&self) -> Option<&PathBuf> {
-        self.htpasswd
-            .as_ref()
+        self.htpasswd.as_ref()
     }
 
     /// Returns mutable htpasswd
