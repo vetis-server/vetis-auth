@@ -25,20 +25,20 @@ base64 = { version = "0.23.1", optional = true, default-features = false }
 bcrypt = { version = "0.19.3", optional = true, default-features = false }
 cel = "0.16.0"
 compact_str = { version = "0.10.0", features = ["serde", "smallvec"] }
-http = "1.5.0"
+http = "1.6.0"
 log = "0.4.34"
 serde = { version = "1.0.228", features = ["derive", "rc"] }
 tokio = { version = "1.54.1", features = [
   "io-util",
 ], optional = true, default-features = false }
 typetag = "0.2.22"
-vetis = { path = "../vetis/vetis" }
+vetis = { version = "0.1.7" }
 vetis-tokio = { path = "../vetis-tokio" }
 
 [dev-dependencies]
-caramelo = "0.1.6"
-deboa = { version = "0.1.6" }
-deboa-tokio = { version = "0.2.0", default-features = false, features = [
+caramelo = "0.1.7"
+deboa = { version = "0.1.9" }
+deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
   "http2",
   "rust-tls",
   "default-rustls-provider",

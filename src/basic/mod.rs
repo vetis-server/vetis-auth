@@ -41,10 +41,6 @@ pub struct HookConfigBuilder {
 
 impl HookConfigBuilder {
     /// Allow set a matcher
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn matcher<M>(mut self, matcher: M) -> Self
     where
         M: MatcherConfig + 'static,
@@ -53,51 +49,36 @@ impl HookConfigBuilder {
         self
     }
 
-    /// Allow set a hashmap of user and passowrd
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
-    pub fn users(mut self, users: HashMap<Str, Str>) -> Self {
-        self.users = users;
-        self
-    }
-
     /// Allow set realm
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn realm(mut self, realm: &str) -> Self {
         self.realm = Some(realm.into());
         self
     }
 
     /// Allow set the algorithm
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn algorithm(mut self, algorithm: Algorithm) -> Self {
         self.algorithm = algorithm;
         self
     }
 
     /// Allow set the htpasswd file
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn htpasswd(mut self, htpasswd: PathBuf) -> Self {
         self.htpasswd = Some(htpasswd);
         self
     }
 
+    /// Allow add username and passowrd
+    pub fn add_user(mut self, username: &str, password: &str) -> Self {
+        self.users.insert(username.into(), password.into());
+        self
+    }
+
     /// Build the `BasicAuthHookConfig` with the configured settings.
     ///
-    /// # Returns
+    /// # Errors
     ///
-    /// * `VetisResult<BasicAuthHookConfig>` - The `BasicAuthHookConfig` with the configured settings.
+    /// Returns a  [`vetis::error::VetisError`] if httpasswd if provided
+    /// but file doesn't exists.
     pub fn build(self) -> VetisResult<BasicAuthHookConfig> {
         if let Some(htpasswd) = &self.htpasswd {
             let htpasswd = Path::new(htpasswd);
@@ -163,10 +144,6 @@ impl vetis::hook::HookConfig for BasicAuthHookConfig {
 
 impl BasicAuthHookConfig {
     /// Creates a new `HookConfigBuilder` with default settings.
-    ///
-    /// # Returns
-    ///
-    /// * `HookConfigBuilder` - The builder.
     pub fn builder() -> HookConfigBuilder {
         HookConfigBuilder {
             matcher: None,
@@ -178,55 +155,31 @@ impl BasicAuthHookConfig {
     }
 
     /// Returns users
-    ///
-    /// # Returns
-    ///
-    /// * `&HashMap<String, String>` - The users.
     pub fn users(&self) -> &HashMap<Str, Str> {
         &self.users
     }
 
     /// Returns mutable users
-    ///
-    /// # Returns
-    ///
-    /// * `&HashMap<String, String>` - The users.
     pub fn users_mut(&mut self) -> &mut HashMap<Str, Str> {
         &mut self.users
     }
 
     /// Returns the algorithm used for password hashing.
-    ///
-    /// # Returns
-    ///
-    /// * `&Algorithm` - The algorithm used for password hashing.
     pub fn algorithm(&self) -> &Algorithm {
         &self.algorithm
     }
 
     /// Returns mutable algorithm
-    ///
-    /// # Returns
-    ///
-    /// * `&Algorithm` - The algorithm used for password hashing.
     pub fn algorithm_mut(&mut self) -> &mut Algorithm {
         &mut self.algorithm
     }
 
     /// Returns the path to the htpasswd file.
-    ///
-    /// # Returns
-    ///
-    /// * `&Option<PathBuf>` - The path to the htpasswd file.
     pub fn htpasswd(&self) -> Option<&PathBuf> {
         self.htpasswd.as_ref()
     }
 
     /// Returns mutable htpasswd
-    ///
-    /// # Returns
-    ///
-    /// * `&mut Option<PathBuf>` - The path to the htpasswd file.
     pub fn htpasswd_mut(&mut self) -> &mut Option<PathBuf> {
         &mut self.htpasswd
     }
