@@ -22,14 +22,16 @@ vetis-auth = "0.1.0"
 Below you can find instruction on how to configure many auth options availble
 on vetis.
 
-### stdout
+### Basic Auth
 
 #### Using API
 
 ```rust,ignore
-use vetis_auth::basic::HookConfig as BasicAuthHookConfig;
+use vetis_auth::basic::{Algorithm, HookConfig} as BasicAuthHookConfig;
 
 BasicAuthHookConfig::builder()
+  .algorithm(Algorithm::BCrypt)
+  .add_user("Steve", "Olsen")
   .build()?;
 ```
 
@@ -50,11 +52,12 @@ users:
 
 - **matcher**: If set, this hook will be only called if request meet the criteria defined by him, otherwise, all requests will call this hook (optional)
 
-### Runtime Features
+### Feature Flags
 
 Choose the appropriate runtime feature for your project:
 
 - `runtime-tokio` (default): Use with Tokio runtime
+- `basic-auth` (default): Basic auth support
 
 ## License
 
