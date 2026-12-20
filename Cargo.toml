@@ -32,7 +32,7 @@ tokio = { version = "1.54.1", features = [
   "io-util",
 ], optional = true, default-features = false }
 typetag = "0.2.22"
-vetis = { version = "0.1.7" }
+vetis = { path = "../vetis/vetis" }
 vetis-tokio = { path = "../vetis-tokio" }
 
 [dev-dependencies]
