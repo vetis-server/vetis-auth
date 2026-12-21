@@ -2453,47 +2453,9 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vetis"
-version = "0.1.7"
-dependencies = [
- "cel",
- "compact_str",
- "http",
- "http-serde-ext",
- "hyper",
- "hyper-body-utils",
- "papaya",
- "rustls-pki-types",
- "serde",
- "thiserror",
- "time",
- "tracing",
- "typetag",
-]
-
-[[package]]
-name = "vetis"
-version = "0.1.7"
+version = "0.1.8-dev.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ac865aa51c82ccf8be8e2688b87b410705c318e6bfc2e478afb5691818dfa22"
-dependencies = [
- "cel",
- "compact_str",
- "http",
- "http-serde-ext",
- "hyper",
- "hyper-body-utils",
- "papaya",
- "serde",
- "thiserror",
- "time",
- "tracing",
- "typetag",
-]
-
-[[package]]
-name = "vetis"
-version = "0.1.7"
-source = "git+https://github.com/vetis-server/vetis?branch=api_fixes#11e41b89e1df6d3ce3632bbd6557c4117f851b70"
+checksum = "c5dc59a3205e0842293db616461afb31881cc4ebb6140063b8e7a658ce7fb752"
 dependencies = [
  "cel",
  "compact_str",
@@ -2512,7 +2474,7 @@ dependencies = [
 
 [[package]]
 name = "vetis-auth"
-version = "0.1.0"
+version = "0.1.0-dev.1"
 dependencies = [
  "argon2",
  "base64 0.23.1",
@@ -2528,7 +2490,7 @@ dependencies = [
  "serde_yaml_ng",
  "tokio",
  "typetag",
- "vetis 0.1.7",
+ "vetis",
  "vetis-flash",
  "vetis-macros",
  "vetis-tokio",
@@ -2536,7 +2498,9 @@ dependencies = [
 
 [[package]]
 name = "vetis-flash"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7927e66f256b0ee03cbda14c4e3fa72fe229df2eeeed28e501e9ed847b10fe83"
 dependencies = [
  "cel",
  "http",
@@ -2545,13 +2509,15 @@ dependencies = [
  "tokio",
  "typetag",
  "upon",
- "vetis 0.1.7",
+ "vetis",
  "vetis-tokio",
 ]
 
 [[package]]
 name = "vetis-macros"
-version = "0.1.3"
+version = "0.1.4-dev.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dca1f733be6438d1dc89afb2e21ca95eaec5b162b2a1072525d1bccd148d578c"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2560,8 +2526,9 @@ dependencies = [
 
 [[package]]
 name = "vetis-matchers"
-version = "0.1.0"
-source = "git+https://github.com/vetis-server/vetis-matchers#cb128940681569c390ef2f21fbfbcdc96bdcdd42"
+version = "0.1.1-dev.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e558a6fa4d0b88784670edf954cd650d056a8f0b369f2406221b74dab98040dc"
 dependencies = [
  "cel",
  "compact_str",
@@ -2571,12 +2538,14 @@ dependencies = [
  "serde",
  "simplematch",
  "typetag",
- "vetis 0.1.7 (registry+https://github.com/rust-lang/crates.io-index)",
+ "vetis",
 ]
 
 [[package]]
 name = "vetis-tokio"
-version = "0.1.2"
+version = "0.1.2-dev.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d2d53c6e92db121145a01294f40d311926909cf0c36e41bc3f4e3e21fb01a67f"
 dependencies = [
  "bytes",
  "cel",
@@ -2598,7 +2567,7 @@ dependencies = [
  "tracing",
  "typetag",
  "urlencoding",
- "vetis 0.1.7 (git+https://github.com/vetis-server/vetis?branch=api_fixes)",
+ "vetis",
  "vetis-matchers",
 ]
 

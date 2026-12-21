@@ -1,6 +1,6 @@
 [package]
 name = "vetis-auth"
-version = "0.1.0"
+version = "0.1.0-dev.1"
 authors = ["Rogerio Araújo <rogerio.araujo@gmail.com>"]
 edition = "2024"
 repository = "https://github.com/vetis-server/vetis-auth"
@@ -32,8 +32,8 @@ tokio = { version = "1.54.1", features = [
   "io-util",
 ], optional = true, default-features = false }
 typetag = "0.2.22"
-vetis = { path = "../vetis/vetis" }
-vetis-tokio = { path = "../vetis-tokio" }
+vetis = { version = "0.1.8-dev.1" }
+vetis-tokio = { version = "0.1.2-dev.1" }
 
 [dev-dependencies]
 caramelo = "0.1.7"
@@ -46,8 +46,8 @@ deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
 ] }
 serde_yaml_ng = "0.10.0"
 tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
-vetis-flash = { path = "../vetis-flash" }
-vetis-macros = { path = "../vetis-macros" }
+vetis-flash = { version = "0.1.0-beta.2" }
+vetis-macros = { version = "0.1.4-dev.1" }
 
 # [patch.crates-io]
 # vetis = { path = "../vetis/vetis" }
