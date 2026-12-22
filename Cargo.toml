@@ -27,12 +27,12 @@ cel = "0.16.0"
 compact_str = { version = "0.10.0", features = ["serde", "smallvec"] }
 http = "1.6.0"
 log = "0.4.34"
-serde = { version = "1.0.228", features = ["derive", "rc"] }
-tokio = { version = "1.54.1", features = [
+serde = { version = "1.0.230", features = ["derive", "rc"] }
+tokio = { version = "1.55.0", features = [
   "io-util",
 ], optional = true, default-features = false }
 typetag = "0.2.22"
-vetis = { version = "0.1.8-dev.1" }
+vetis = { version = "0.1.8" }
 vetis-tokio = { version = "0.1.2-dev.1" }
 
 [dev-dependencies]
@@ -45,7 +45,7 @@ deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
   "default-rustls-verifier",
 ] }
 serde_yaml_ng = "0.10.0"
-tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
+tokio = { version = "1.55.0", default-features = false, features = ["macros"] }
 vetis-flash = { version = "0.1.0-beta.2" }
 vetis-macros = { version = "0.1.4-dev.1" }
 
