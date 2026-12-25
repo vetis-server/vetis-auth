@@ -51,6 +51,8 @@ users:
 #### Configuration Options
 
 - **matcher**: If set, this hook will be only called if request meet the criteria defined by him, otherwise, all requests will call this hook (optional)
+- **algorithm**: The algorithm to use to encrypt credentials, options available are bcrypt and argon2
+- **users**: A list of key value pairs in form of usernane:password
 
 ### Feature Flags
 
